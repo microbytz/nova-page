@@ -1,0 +1,295 @@
+@import "tailwindcss";
+@import "./assets/fonts/fonts.css";
+
+@theme {
+  --color-ink: #0a0b0e;
+  --color-panel: #12141a;
+  --color-panel2: #171a21;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-fg: #eceef3;
+  --color-mute: #9aa0ad;
+  --color-faint: #646a76;
+  --color-ember: #ff7a3d;
+  --color-violet2: #a56cf5;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(255, 122, 61, 0.35);
+}
+
+/* ---- brand bits -------------------------------------------------------- */
+
+.grad-text {
+  background: linear-gradient(115deg, #ff8a4d 10%, #d060d8 55%, #8f6cf5 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grad-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-panel), var(--color-panel)) padding-box,
+    linear-gradient(120deg, rgba(255, 122, 61, 0.55), rgba(165, 108, 245, 0.55)) border-box;
+}
+
+.mono-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+
+/* Ambient hero wash — one quiet glow, not a screensaver. */
+.hero-glow {
+  background:
+    radial-gradient(720px 420px at 78% 18%, rgba(165, 108, 245, 0.14), transparent 65%),
+    radial-gradient(640px 380px at 12% 30%, rgba(255, 122, 61, 0.1), transparent 60%);
+}
+
+/* Faint blueprint grid — nods at the in-app grid floor. */
+.blueprint {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 20%, black 30%, transparent 75%);
+}
+
+/* ---- screenshot frame ---------------------------------------------------- */
+
+.shot-frame {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background: #0e0f13;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 24px 80px -24px rgba(0, 0, 0, 0.8),
+    0 0 120px -40px rgba(165, 108, 245, 0.25);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    box-shadow 0.35s ease;
+  animation: floatY 6s ease-in-out infinite;
+}
+
+/* Self-hover — the frames bob gently on their own; inline animation-delay
+   staggers each shot so they don't move in lockstep. */
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.shot-frame:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 34px 90px -22px rgba(0, 0, 0, 0.85),
+    0 0 140px -36px rgba(165, 108, 245, 0.4);
+}
+
+/* ---- horizontal feature rail -------------------------------------------- */
+
+.rail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px max(20px, calc((100vw - 72rem) / 2 + 20px)) 20px;
+  /* edge fades signal there's more off-screen */
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 48px,
+    black calc(100% - 48px),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 48px,
+    black calc(100% - 48px),
+    transparent
+  );
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Auto-drifting marquee — CSS-driven so it survives rAF-throttled contexts.
+   The track holds the card set twice; translateX(-50%) is exactly one set
+   (padding-right absorbs the trailing gap), so the loop is seamless. */
+.rail-track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  padding-right: 14px;
+  will-change: transform;
+  animation: railDrift 110s linear infinite;
+}
+
+@keyframes railDrift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Yield to the reader: pause while hovered, pressed, or a child is focused. */
+.rail:hover .rail-track,
+.rail:active .rail-track,
+.rail:focus-within .rail-track {
+  animation-play-state: paused;
+}
+
+.rail-card {
+  flex: 0 0 272px;
+  padding: 24px;
+}
+
+/* ---- motion --------------------------------------------------------------- */
+
+/* Scroll-reveal — .rv starts hidden/rised, IntersectionObserver adds .in once. */
+.rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero entrance — plays once on load, staggered via inline animation-delay. */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-in {
+  opacity: 0;
+  animation: riseIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Ambient: the blueprint grid crawls very slowly — barely perceptible life. */
+@keyframes gridDrift {
+  to {
+    background-position: 56px 56px;
+  }
+}
+
+.blueprint {
+  animation: gridDrift 14s linear infinite;
+}
+
+/* ---- misc --------------------------------------------------------------- */
+
+.card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-3px);
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--color-mute);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  white-space: nowrap;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.chip:hover {
+  color: var(--color-fg);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.feature-li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: var(--color-mute);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.feature-li::before {
+  content: "—";
+  color: var(--color-ember);
+  flex-shrink: 0;
+}
+
+.feature-li strong {
+  color: var(--color-fg);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .card,
+  .chip {
+    transition: none;
+  }
+  .rail-track,
+  .blueprint {
+    animation: none;
+  }
+  .rv,
+  .hero-in {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+  .shot-frame {
+    animation: none;
+    transition: none;
+  }
+}
