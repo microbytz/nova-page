@@ -607,6 +607,12 @@ function Footer() {
           <span className="text-sm text-mute">Nova 3D — a microbytz project</span>
         </div>
         <div className="mono-tag flex items-center gap-5">
+          <a href="https://microbytz.xyz" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-fg">
+            microbytz
+          </a>
+          <a href="https://microbytz-d3662.web.app/?app=nova" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-fg">
+            feedback
+          </a>
           <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-fg">
             privacy
           </a>
